@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>连锁茶饮区域仓供应链计划 · 项目报告</title>
+<style>
+@page{size:A4;margin:13mm 15mm}
+*{box-sizing:border-box}
+:root{--ink:#173430;--green:#0e6b52;--muted:#496360;--line:#d4e2db;--pale:#ecf5ef;--warm:#a75128}
+body{margin:0;color:var(--ink);font:10.4pt/1.56 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.sheet{position:relative;min-height:263mm;break-after:page;padding-bottom:12mm}
+.sheet:last-child{break-after:auto}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:0 0 3mm;margin-bottom:7mm;color:var(--muted);font-size:9pt}
+.top strong{color:var(--green)}
+.foot{position:absolute;bottom:0;left:0;right:0;border-top:1px solid var(--line);display:flex;justify-content:space-between;padding-top:2mm;color:var(--muted);font-size:8pt}
+h1,h2,h3,p{margin:0}
+h1{font-size:34pt;line-height:1.2;letter-spacing:-1px}
+h2{font-size:23pt;line-height:1.22;margin-bottom:3mm}
+h3{font-size:13pt;margin:6mm 0 2mm}
+p+p{margin-top:3mm}
+.sub{font-size:12pt;color:var(--muted);margin-bottom:6mm}
+.small{font-size:9.2pt;color:var(--muted)}
+.hero{background:#143d34;color:#fff;padding:14mm 12mm;border-radius:4mm;margin-bottom:7mm}
+.hero .label{color:#c1e9d6;font-weight:650;letter-spacing:.7px;margin-bottom:9mm}
+.hero p{color:#d6eee3;font-size:13pt;margin-top:6mm}
+.info{background:var(--pale);border-left:3px solid var(--green);padding:3mm 4mm;margin:4mm 0;font-size:10pt}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin:4mm 0 6mm}
+.metric{padding:3mm 4mm;border:1px solid var(--line);border-radius:2.5mm;background:#fff}
+.metric strong{display:block;font-size:18pt;color:var(--green);margin-top:1mm;line-height:1.2}
+.metric .warn{color:var(--warm)}
+.metric span,.metric small{font-size:9pt;color:var(--muted)}
+table{border-collapse:collapse;width:100%;margin:3mm 0 4mm;font-size:9.4pt;line-height:1.5}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:2mm 2.3mm;vertical-align:top}
+th{background:#e8f2eb;font-weight:680;color:#254e42}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.tight td,table.tight th{padding:1.5mm 2mm}
+ol,ul{margin:2mm 0 4mm;padding-left:6mm}
+li{margin-bottom:1.5mm}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm;margin:4mm 0 5mm}
+.steps div{border-radius:2mm;background:var(--pale);padding:3mm;color:#24564b;font-weight:650;font-size:9.7pt}
+.steps small{display:block;margin-top:1mm;color:var(--muted);font-weight:400}
+pre{color:#133b31;background:#ecf4ef;border:1px solid var(--line);border-radius:2mm;margin:3mm 0;padding:3mm;font:8.7pt/1.52 "Menlo","PingFang SC",monospace;white-space:pre-wrap}
+code{font-family:"Menlo","PingFang SC",monospace;font-size:.87em}
+figure{margin:4mm 0 3mm;break-inside:avoid}
+figure img{width:100%;height:auto;display:block;border:1px solid #d5e5dd;border-radius:2mm}
+figcaption{color:var(--muted);font-size:9pt;margin-top:2mm}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:4mm 0}
+.kv div{padding:3mm;background:var(--pale);border-radius:2mm}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:1mm 7mm;color:var(--muted);font-size:9pt;margin:2mm 0 4mm}
+a{color:var(--green);text-decoration:none}
+figure.shot img{max-height:151mm;object-fit:contain;background:#f3f7f4}
+.tagline{font-size:11pt;color:var(--green);font-weight:650;margin:3mm 0}
+.codewide{font-size:8.25pt}
+</style>
+</head>
+<body>
+<section class="sheet">
+  <div class="top"><strong>人工智能应用能力项目</strong><span>供应链计划 · 项目报告</span></div>
+  <div class="hero">
+    <div class="label">日需求预测 · 库存控制 · 采购执行</div>
+    <h1>连锁茶饮区域仓<br>原料与包材补货计划</h1>
+    <p>从 96 个物料的需求预测到采购预算分配</p>
+  </div>
+  <div class="meta"><span>业务范围 · 单区域仓，96 个物料</span><span>采购网络 · 6 个品类，12 家模拟供应商</span><span>数据类型 · 728 天模拟门店需求</span><span>验证方式 · 112 天留出回测</span></div>
+  <h3>项目摘要</h3>
+  <p>项目为区域仓的每周采购复核提供逐物料建议。机器学习预测未来 21 天需求，物料按消耗金额和波动分层。补货计划结合库存位置、分日到货和采购约束，标记预计首个缺货日。采购可按供应商模拟新单延迟，也可在预算内分配下单量。</p>
+  <div class="metrics">
+    <div class="metric"><span>随机森林预测 WAPE</span><strong>21.58%</strong><small>上周同期基线 34.04%</small></div>
+    <div class="metric"><span>分层策略 A 类满足率</span><strong>99.89%</strong><small>随机森林统一分位策略 99.74%</small></div>
+    <div class="metric"><span>计划日高风险</span><strong class="warn">14 个 SKU</strong><small>默认采购提前期下的预计结果</small></div>
+    <div class="metric"><span>预算示例可下单</span><strong>15,970 箱</strong><small>另有 10,590 箱暂缓待复核</small></div>
+  </div>
+  <div class="info">交付包包含完整源码、输入 CSV、实跑结果与六张运行截图。解压后双击项目文件夹第一层的 <strong>打开看板.html</strong>，可直接打开内嵌实跑数据的看板。</div>
+  <div class="foot"><span>茶饮区域仓 · 供应链计划</span><span>01 / 10</span></div>
+</section>
+
+<section class="sheet">
+  <div class="top"><strong>业务背景与数据范围</strong><span>项目背景 · 输入设计</span></div>
+  <h2>区域仓的周采购复核</h2>
+  <p class="sub">面向连锁茶饮门店的常温原料、外带包材和日常耗材。</p>
+  <p>一个区域仓汇总门店需求，计划员按周复核采购。门店客流与促销改变需求，供应商常规交付周期在 2–9 天之间。采购单还受各物料的最小订货量和包装倍数限制。计划员需要同时处理短缺、周采购货值和库存占用。</p>
+  <table class="tight"><thead><tr><th>品类</th><th class="r">SKU</th><th>代表物料</th></tr></thead><tbody>
+  <tr><td>茶叶</td><td class="r">12</td><td>茉莉绿茶、阿萨姆红茶、烘焙乌龙</td></tr>
+  <tr><td>糖浆与风味液</td><td class="r">16</td><td>原味果糖、黑糖、白桃风味糖浆</td></tr>
+  <tr><td>常温果料</td><td class="r">16</td><td>芒果果泥、百香果果浆、金桔浓缩汁</td></tr>
+  <tr><td>粉料与干配料</td><td class="r">12</td><td>全脂奶粉、可可粉、奶盖基底粉</td></tr>
+  <tr><td>杯盖与外带包材</td><td class="r">28</td><td>500 mL 透明杯、90 mm 平盖、双杯打包袋</td></tr>
+  <tr><td>门店耗材</td><td class="r">12</td><td>独立包装吸管、打印小票纸、食品分装袋</td></tr>
+  </tbody></table>
+  <h3>输入表与业务字段</h3>
+  <table class="tight"><thead><tr><th>输入表</th><th>规模、粒度与字段</th></tr></thead><tbody>
+  <tr><td>历史需求</td><td>69,888 条 SKU-日。用门店需求总箱数和已知促销标记区分日常与促销。</td></tr>
+  <tr><td>促销排期</td><td>未来 21 天 × 96 SKU，共 2,016 条。</td></tr>
+  <tr><td>物料主数据</td><td>96 条，含 12 个供应商编码、采购价、提前期、现货、MOQ、包装倍数及回测成本参数。</td></tr>
+  <tr><td>在途订单</td><td>82 笔未入库订单，含订单号、SKU、预计到库日和箱数。</td></tr>
+  </tbody></table>
+  <p class="small">所有业务数据均为固定种子的模拟数据。每个 SKU 设置独立基量、季节波动、促销拉动与随机扰动，部分物料额外模拟间歇需求。单位为箱，采购价以整数元计。</p>
+  <div class="foot"><span>茶饮区域仓 · 供应链计划</span><span>02 / 10</span></div>
+</section>
+
+<section class="sheet">
+  <div class="top"><strong>机器学习与评估设计</strong><span>技术方案 · 核心代码</span></div>
+  <h2>按计划时点预测未来需求</h2>
+  <div class="steps"><div>校验输入<small>日历完整、数量与订单唯一</small></div><div>需求预测<small>按 SKU 训练多输出随机森林</small></div><div>补货求解<small>分层安全量与约束处理</small></div><div>发布与复核<small>交互看板、清单和回测</small></div></div>
+  <table class="tight"><thead><tr><th>阶段</th><th>时间区间</th><th>用途</th></tr></thead><tbody>
+  <tr><td>训练 · 504 天</td><td>2024-04-22 至 2025-09-07</td><td>拟合模型。每条训练样本的 21 天标签都留在训练期。</td></tr>
+  <tr><td>校准 · 112 天</td><td>2025-09-08 至 2025-12-28</td><td>按周预测，计算不同保护期的累计误差均值和标准差。</td></tr>
+  <tr><td>测试 · 112 天</td><td>2025-12-29 至 2026-04-19</td><td>留出 16 周评估，以相同实际需求执行库存回测。</td></tr>
+  </tbody></table>
+  <h3>特征与模型</h3>
+  <p><code>make_features()</code> 输入截止计划日前一天的 7 日逐日需求、14/28 日滞后、7/28 日均值和 28 日标准差，同时加入星期、年内季节特征及当时已知的 21 日促销计划。<code>train_sku()</code> 为每个 SKU 拟合包含 100 棵树的多输出随机森林，一次给出 21 个日预测。上周同期基线按星期顺序复用最近 7 日需求。</p>
+  <pre>origins = range(28, TRAIN_DAYS - HORIZON + 1)
+x_train = [make_features(demand, promo, dates, t) for t in origins]
+y_train = [demand[t:t+HORIZON] for t in origins]
+return model.fit(x_train, y_train)</pre>
+  <h3>时间口径</h3>
+  <p>测试期每周滚动使用已过去的实际需求更新输入，模型参数固定。预测评估取每次前 7 日，得到 10,752 个 SKU-日。MAE 为平均绝对误差，WAPE 为绝对误差之和除以实际需求箱数合计。库存策略使用完整保护期预测。</p>
+  <div class="info">测试用分层在测试开始前冻结。计划日重新使用先前 13 周更新分层，供当前采购决策使用。</div>
+  <div class="foot"><span>茶饮区域仓 · 供应链计划</span><span>03 / 10</span></div>
+</section>
+
+<section class="sheet">
+  <div class="top"><strong>补货与缺货预警</strong><span>核心代码逻辑 · 物料算例</span></div>
+  <h2>区分库存缺口和到货前断供</h2>
+  <p class="sub">每周复核一次，结合采购提前期估计需要保护的天数。</p>
+  <ol>
+    <li><strong>保护期需求。</strong> 设采购提前期为 L 天，保护期 P = L + 7。将前 P 日的预测需求求和为 D̂。</li>
+    <li><strong>安全量。</strong> 从校准期取若干周起点，计算 P 日实际需求与预测总量之差。样本均值为 μ，标准差为 σ。对每档分位 z，计算 B = max(0, ⌈μ + zσ⌉)。</li>
+    <li><strong>缺口和建议量。</strong> 库存位置是现货加保护期内有效在途。目标库存为 ⌈D̂⌉ + B。出现正缺口时，先满足最小订货量，再向上取整到包装倍数。</li>
+    <li><strong>逐日预警。</strong> 从计划日起先收排定到货，再扣预测需求。新单到货前任一天无法覆盖即为高风险，记录首个缺货日与预计累计缺口。无短缺但需下单为中风险，其余为低风险。</li>
+  </ol>
+  <pre>gap = target - inventory_position
+if gap &lt;= 0:
+    return 0
+return ((max(gap, moq) + pack - 1) // pack) * pack</pre>
+  <h3>PK01 · 500 mL 透明杯</h3>
+  <table class="tight"><thead><tr><th>核算项</th><th>计划日实跑结果</th></tr></thead><tbody>
+  <tr><td>需求及安全量</td><td>AX，分位 98%。正常提前期 5 天，保护期 12 天。预测 1,250.9 箱，向上取整加安全量 190 箱，目标为 1,441 箱。</td></tr>
+  <tr><td>建议订货量</td><td>现货 486 箱，有效在途 504 箱，库存位置 990 箱。净缺口 451 箱，按 8 箱倍数取整，建议 456 箱。</td></tr>
+  <tr><td>到货前预警</td><td>4 月 24 日可能最先出现缺货。4 月 25 日是拟下新单的正常到货日，前期预计缺口累计 15.4 箱。</td></tr>
+  </tbody></table>
+  <div class="info">采购单覆盖保护期需求。首个缺货日早于新单到货时，计划员需另查现有订单承诺、跨仓调拨或加急交付。</div>
+  <div class="foot"><span>茶饮区域仓 · 供应链计划</span><span>04 / 10</span></div>
+</section>
+
+<section class="sheet">
+  <div class="top"><strong>物料分层</strong><span>业务规则 · 运行截图</span></div>
+  <h2>按价值和波动设定安全量</h2>
+  <p class="sub">计划员可查看 ABC/XYZ 矩阵，也可切换统一分位生成对照清单。</p>
+  <figure class="shot"><img src="evidence/03_sku_segmentation.png" alt="物料分层矩阵和品类汇总运行结果"><figcaption>图 1　计划日分层。A 类 53 个、B 类 23 个、C 类 20 个，9 个组合均有物料。</figcaption></figure>
+  <p>ABC 使用最近 13 周消耗量 × 箱采购价 × 4 年化。按金额降序累加，以物料加入前的累计占比落在 80%、95% 两道界线划分，跨分界的物料归入较高价值层。XYZ 使用同一窗口的 13 个周需求合计，变异系数以 0.18 和 0.32 划档。</p>
+  <p>基础分位 A/B/C 依次为 98%、95%、90%。Z 类按价值层上调一档，依次为 99%、98%、95%。分位用于计算安全量，回测满足率还受预测偏差、交货时点及实际需求影响。</p>
+  <div class="foot"><span>茶饮区域仓 · 供应链计划</span><span>05 / 10</span></div>
+</section>
+
+<section class="sheet">
+  <div class="top"><strong>需求趋势与工作台</strong><span>功能运行 · 预测可视化</span></div>
+  <h2>从缺货清单查看单品预测</h2>
+  <p class="sub">补货工作台支持按 SKU、名称、品类、风险和 ABC 级别筛选，分页浏览并导出。</p>
+  <figure class="shot"><img src="evidence/02_demand_forecast.png" alt="透明杯的历史需求和未来预测"><figcaption>图 2　PK01 透明杯的实跑预测页。虚线标出计划日，左侧为 35 天实际需求，右侧为两种方法的 21 日需求预测。</figcaption></figure>
+  <p>默认计划共建议采购 26,560 箱。96 个物料中有 14 个在新单到货前可能缺货，预计缺口合计约 671.2 箱。点击物料编码可以查看两种预测曲线、测试期 WAPE、供应商、常规提前期及采购限制。</p>
+  <p class="small">风险和首个缺货日来自日粒度库存仿真。CSV 导出包含当前筛选下的所有页，并保留库存位置、目标库存、预计新单到货日和预算分配字段。默认工作台原图随项目包提供。</p>
+  <div class="foot"><span>茶饮区域仓 · 供应链计划</span><span>06 / 10</span></div>
+</section>
+
+<section class="sheet">
+  <div class="top"><strong>采购预算分配</strong><span>功能运行 · 采购约束</span></div>
+  <h2>在采购上限内生成可下单量</h2>
+  <p class="sub">区分建议量、预算内可下单量和待复核的暂缓量。</p>
+  <figure class="shot"><img src="evidence/05_budget_scenario.png" alt="约 70% 采购预算情景的实跑清单"><figcaption>图 3　预算示例为 4,071,000 元，约为不限预算采购货值 5,816,182 元的 70%。</figcaption></figure>
+  <p>先按风险高低和预计缺货日期排序，再比较 ABC、XYZ、预计缺口金额和物料编码。同一行按余额可买的整包数与建议量取较小值，低于 MOQ 则暂缓该行，并继续检查后续物料。该规则用于提供可解释的采购顺序。</p>
+  <div class="info">预算示例采购 15,970 箱、支出 4,070,668 元、余额 332 元。共 47 个物料有暂缓量，合计 10,590 箱；本次 14 个高风险物料的建议量获完整分配。预计到货前缺口需另行处置。</div>
+  <div class="foot"><span>茶饮区域仓 · 供应链计划</span><span>07 / 10</span></div>
+</section>
+
+<section class="sheet">
+  <div class="top"><strong>供应商交付情景</strong><span>功能运行 · 异常应对</span></div>
+  <h2>模拟单一供应商延迟</h2>
+  <p class="sub">本例让 S09 的拟下新单额外延迟 2 天，查看对同品类和总计划的影响。</p>
+  <figure class="shot"><img src="evidence/06_supplier_delay.png" alt="S09 新单延迟两天后的实跑清单"><figcaption>图 4　看板仅更新 S09 的新单提前期、保护期和风险，并保留已有在途订单的预计入库日。</figcaption></figure>
+  <table class="tight"><thead><tr><th>观测项</th><th class="r">默认交付</th><th class="r">S09 延迟 2 天</th></tr></thead><tbody>
+  <tr><td>全仓高风险物料</td><td class="r">14 个</td><td class="r">16 个</td></tr>
+  <tr><td>S09 物料到货前预计缺口</td><td class="r">207.1 箱</td><td class="r">931.9 箱</td></tr>
+  <tr><td>S09 物料建议采购量</td><td class="r">3,908 箱</td><td class="r">5,432 箱</td></tr>
+  </tbody></table>
+  <p class="small">延迟扩大了待覆盖的窗口。计划员可按首个预计缺货日重新安排调拨或加急，并复核增加的采购量是否符合仓库接收能力。</p>
+  <div class="foot"><span>茶饮区域仓 · 供应链计划</span><span>08 / 10</span></div>
+</section>
+
+<section class="sheet">
+  <div class="top"><strong>库存策略回测</strong><span>效果可视化 · 策略对照</span></div>
+  <h2>对比预测精度、失销和库存</h2>
+  <p class="sub">三种策略使用同一实际需求、相同起始库存、零在途和相同复核规则。</p>
+  <figure class="shot"><img src="evidence/04_policy_backtest.png" alt="三种策略测试期指标和每日总库存曲线"><figcaption>图 5　112 天留出期回测。统一分位的两种策略可比较预测方法，两个随机森林策略可比较分层规则。</figcaption></figure>
+  <p>测试期共 503,427 箱需求。按天仿真先入库、复核日下单、再满足门店需求。未满足需求计当日失销，满足率 = 1 − 失销量 ÷ 需求箱数。模型策略的库存峰谷与每周复核、采购到货及促销需求相关。</p>
+  <p>在统一 95% 分位下，随机森林的 WAPE 从 34.04% 降至 21.58%，日均库存从 38,492 降至 28,152 箱，失销从 1,114 降至 1,093 箱。与随机森林统一分位相比，分层策略的 A 类满足率由 99.74% 升至 99.89%，总失销降至 585 箱，日均库存增至 29,963 箱。</p>
+  <div class="foot"><span>茶饮区域仓 · 供应链计划</span><span>09 / 10</span></div>
+</section>
+
+<section class="sheet">
+  <div class="top"><strong>项目总结与验收</strong><span>策略取舍 · 交付</span></div>
+  <h2>用服务要求选择补货策略</h2>
+  <p>随机森林的两种采购策略都降低了模拟库存相关成本。分层策略用更多库存换来更高的 A 类满足率。以 A 类满足率至少 99.8% 作为示例门槛时，本次仅分层策略达到。以最小化回测相关成本为目标时，统一分位的随机森林策略成本最低。</p>
+  <table class="tight"><thead><tr><th>回测成本（元）</th><th class="r">上周同期 · 统一</th><th class="r">随机森林 · 统一</th><th class="r">随机森林 · 分层</th></tr></thead><tbody>
+  <tr><td>持有</td><td class="r">732,405.62</td><td class="r">528,350.44</td><td class="r">572,766.27</td></tr>
+  <tr><td>失销</td><td class="r">26,401.98</td><td class="r">22,729.41</td><td class="r">12,318.95</td></tr>
+  <tr><td>下单</td><td class="r">50,670.00</td><td class="r">53,616.00</td><td class="r">53,616.00</td></tr>
+  <tr><td><strong>合计</strong></td><td class="r"><strong>809,477.60</strong></td><td class="r"><strong>604,695.85</strong></td><td class="r"><strong>638,701.22</strong></td></tr>
+  </tbody></table>
+  <h3>应用边界</h3>
+  <p class="small">数据为模拟样本，回测采用到货及时、无产能限制的假设。回测成本只含持有、失销和开单，货值用于计划日采购预算，未进入回测成本。预算分配采用优先规则，当前结果是可供审批的订单建议。实际应用需接入需求单、库存和收货记录，重新校准交付承诺、缺货损失和安全量。</p>
+  <h3>复现和验证</h3>
+  <pre>python -m pip install -r requirements.txt
+python run.py
+python -m unittest -v test_planning</pre>
+  <p>已通过 10 项 Python 检查。看板的 10 种组合情景与 Python 结果逐物料一致，核对了分层、搜索、分页、CSV 导出和图表。模型预测、预算与补货均可离线复现。可选图编排与联网文本说明未进行真实调用验证。</p>
+  <p class="small"><code>planning.py</code> 含特征、训练和回测指标，<code>inventory.py</code> 含分层、补货、预算和仿真。<code>README.md</code> 记录运行步骤及数据字典。</p>
+  <div class="foot"><span>茶饮区域仓 · 供应链计划</span><span>10 / 10</span></div>
+</section>
+</body>
+</html>
