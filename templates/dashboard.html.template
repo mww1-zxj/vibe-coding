@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>茶饮区域仓 · 供应链计划台</title>
+<style>
+:root{color-scheme:light;--ink:#172e2b;--sub:#506864;--line:#d9e5e0;--mint:#e1f0e9;--teal:#11775f;--orange:#ba642f;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f3;color:var(--ink);font:15px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+header{background:#143c34;color:white}
+.shell{max-width:1480px;margin:auto;padding:0 28px}
+.head{padding-top:28px;padding-bottom:29px;display:flex;gap:20px;align-items:flex-end;justify-content:space-between}
+.kicker{font-size:14px;font-weight:650;color:#aee2cd;letter-spacing:1px}
+h1,h2,h3,p{margin:0}
+h1{font-size:35px;letter-spacing:-1px;margin:2px 0 5px}
+header p{color:#cee4db}
+.stamp{border:1px solid #587a70;border-radius:9px;padding:10px 15px;white-space:nowrap}
+nav{display:flex;flex-wrap:wrap;gap:25px;border-bottom:1px solid var(--line);padding-top:8px;margin-bottom:22px}
+nav button{border:0;border-bottom:3px solid transparent;background:transparent;padding:12px 1px 11px;color:var(--sub);font-size:15px;font-weight:650}
+nav button[aria-selected="true"]{color:var(--teal);border-color:var(--teal)}
+button,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid #1a6d67;outline-offset:3px}
+.toolbar,.card-top,.legend,.sku-control{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.toolbar,.card-top{justify-content:space-between}
+.toolbar{margin:0 0 16px}
+.filters{display:flex;gap:12px;flex-wrap:wrap}
+label{color:var(--sub);font-weight:600}
+select{background:white;border:1px solid #b9cdc2;border-radius:7px;color:var(--ink);padding:7px 10px;margin-left:5px}
+.primary{border:1px solid #006851;background:#087258;color:white;border-radius:8px;font-weight:650;padding:9px 14px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:17px}
+.stat,.panel{background:var(--white);border:1px solid var(--line);border-radius:12px}
+.stat{padding:13px 16px}
+.stat strong{display:block;color:#124e40;font-size:29px;font-variant-numeric:tabular-nums;margin-top:2px;letter-spacing:-.5px}
+.stat .red{color:#9d4b20}
+.stat small,.caption{color:var(--sub);font-size:13px}
+.panel{padding:17px 19px;margin-bottom:16px;overflow:auto}
+h2{font-size:20px}
+h3{font-size:16px}
+.caption{margin-top:5px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:12px;white-space:nowrap;font-size:13px}
+th,td{text-align:right;padding:8px 8px;border-bottom:1px solid #e1ebe6}
+th{background:#eaf3ed;color:#34564c;font-weight:650}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f6faf8}
+.tag{display:inline-block;padding:2px 9px;border-radius:14px;font-size:12px;font-weight:700}
+.high{background:#fae8dc;color:#913d15}.mid{background:#eef1dd;color:#565b23}.low{background:#e2f4e8;color:#1c5b41}
+.planqty{font-weight:750;color:#106550}
+.notice{background:#e8f3ec;border:1px solid #cbded1;border-left:4px solid #318168;border-radius:8px;padding:12px 15px;margin-bottom:16px}
+.notice p{white-space:pre-line}
+.legend{font-size:13px;color:var(--sub);margin-top:10px}
+.line{display:inline-block;width:20px;height:3px;background:var(--color);vertical-align:middle;margin-right:5px}
+canvas{display:block;width:100%;height:290px;margin-top:8px}
+.note{margin:0 0 20px;color:var(--sub);font-size:13px}
+[hidden]{display:none!important}
+body:not(.interactive) .requires-js,body.interactive .preview-only{display:none!important}
+.preview-banner{margin-top:16px}
+@media(max-width:850px){.shell{padding-left:16px;padding-right:16px} .head{align-items:flex-start;flex-direction:column}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:29px}.panel{padding:13px}th,td{padding:8px}canvas{height:250px}}
+
+.controls{padding:12px 15px;margin-bottom:14px}
+.controls .lineup{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
+.controls .lineup+.lineup{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+input{font:inherit;background:#fff;border:1px solid #b9cdc2;border-radius:7px;color:var(--ink);padding:7px 9px;margin-left:5px;width:125px}
+input[type="search"]{width:160px}
+input:focus-visible{outline:2px solid #1a6d67;outline-offset:3px}
+.secondary{background:#fff;border:1px solid #aec7ba;color:#185847;padding:7px 10px;border-radius:7px;font-weight:650}
+.secondary:disabled,.primary:disabled{opacity:.46;cursor:default}
+.page-buttons{display:flex;gap:8px;align-items:center;padding-top:9px}
+.neg{color:#963f17;font-weight:650}.dim{color:#506864}
+.num{font-variant-numeric:tabular-nums}
+#plan-rows button{border:0;padding:0;color:#176753;font:inherit;font-weight:750;background:none;text-decoration:underline;text-underline-offset:3px}
+#review-chart{height:250px}
+#matrix-rows td{min-width:130px}
+.lineup label{font-size:13px}
+@media(max-width:600px){nav{gap:14px}.lineup label{min-width:130px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="shell head">
+  <div><div class="kicker">供应链计划 · 茶饮区域仓</div><h1>原料与包材补货计划</h1><p>需求预测、物料分层、缺货预警与采购执行</p></div>
+  <div class="stamp">计划日 <strong id="plan-date">__PLAN_DATE__</strong>　|　模拟数据</div>
+</div></header>
+<main class="shell">
+<nav class="requires-js" role="tablist" aria-label="计划功能">
+  <button role="tab" type="button" id="tab-plan" aria-controls="plan" data-tab="plan" aria-selected="true">补货工作台</button>
+  <button role="tab" type="button" id="tab-forecast" aria-controls="forecast" data-tab="forecast" aria-selected="false">需求预测</button>
+  <button role="tab" type="button" id="tab-segments" aria-controls="segments" data-tab="segments" aria-selected="false">物料分层</button>
+  <button role="tab" type="button" id="tab-review" aria-controls="review" data-tab="review" aria-selected="false">策略回测</button>
+</nav>
+<section id="plan" role="tabpanel" aria-labelledby="tab-plan">
+  <div class="panel controls requires-js">
+    <div class="lineup">
+      <label>分位策略<select id="level"><option value="">按 ABC/XYZ 分层</option><option value="90">统一 90%</option><option value="95">统一 95%</option><option value="98">统一 98%</option><option value="99">统一 99%</option></select></label>
+      <label>延迟范围<select id="delay-supplier"><option value="">全部供应商</option></select></label>
+      <label>新单延迟<select id="delay"><option value="0">不延迟</option><option value="1">+1 天</option><option value="2">+2 天</option><option value="3">+3 天</option></select></label>
+      <label>采购预算（元）<input type="number" id="budget" min="0" max="999999999" step="1" placeholder="不限" inputmode="numeric"></label>
+      <button class="secondary" type="button" id="example">载入约 70% 预算</button>
+      <button class="secondary" type="button" id="clear-budget">清除预算</button>
+    </div>
+    <div class="lineup">
+      <label>搜索 SKU<input id="search" type="search" placeholder="编码或名称"></label>
+      <label>分类<select id="category"><option value="">全部</option></select></label>
+      <label>风险<select id="filter"><option value="">全部</option><option>高</option><option>中</option><option>低</option></select></label>
+      <label>ABC<select id="abc"><option value="">全部</option><option>A</option><option>B</option><option>C</option></select></label>
+      <button class="primary" type="button" id="download">导出筛选清单 CSV</button>
+    </div>
+  </div>
+  <div class="notice preview-only preview-banner">
+    <h3>补货计划预览</h3><p>以下为训练后生成的默认补货清单。要使用筛选、图表和 CSV 导出，请下载此文件后用浏览器打开。</p>
+  </div>
+  <div class="cards" id="plan-stats">__PLAN_CARDS__</div>
+  <div class="panel">
+    <div class="card-top"><h2>采购建议与缺货预警</h2><span id="visible-count" class="caption">共 __SKU_COUNT__ 个 SKU</span></div>
+    <table><thead><tr><th scope="col">物料</th><th scope="col">层级</th><th scope="col">供应商</th><th scope="col">提前期</th><th scope="col">现货</th><th scope="col">有效在途</th><th scope="col">安全量</th><th scope="col">风险</th><th scope="col">首个缺货日</th><th scope="col">到货前缺口</th><th scope="col">建议量</th><th scope="col">可下单</th><th scope="col">暂缓</th></tr></thead><tbody id="plan-rows">__PLAN_ROWS__</tbody></table>
+    <div class="card-top"><p class="caption">箱数为单位。有效在途按保护期内已排定的到货计算。<span class="requires-js">单击物料编码查看预测。</span></p>
+    <div class="page-buttons requires-js"><button type="button" class="secondary" id="prev">上一页</button><span id="page-index"></span><button type="button" class="secondary" id="next">下一页</button></div></div>
+  </div>
+  <div class="notice"><h3 id="note-source">__NOTE_SOURCE__</h3><p id="note-text" aria-live="polite">__NOTE_TEXT__</p></div>
+</section>
+<section id="forecast" role="tabpanel" aria-labelledby="tab-forecast" hidden>
+  <div class="toolbar"><label>物料<select id="sku"></select></label><span class="caption">各 SKU 独立预测 · 使用当前已知促销排期</span></div>
+  <div class="cards" id="forecast-stats"></div>
+  <div class="panel">
+    <h2>未来 21 天需求预测</h2><p class="caption">历史 35 天与后续 21 天需求。虚线标出计划日。</p>
+    <div class="legend" id="forecast-legend"></div><canvas id="forecast-chart" role="img" aria-label="实际与预测需求折线图"></canvas>
+  </div>
+  <div class="panel"><h2>本物料的计划参数</h2><p class="caption" id="sku-meta"></p></div>
+</section>
+<section id="segments" role="tabpanel" aria-labelledby="tab-segments" hidden>
+  <div class="panel"><h2>ABC/XYZ 物料矩阵</h2><p class="caption">ABC 衡量计划日前 13 周的年化消耗金额。XYZ 依据同窗口周需求变异系数分层。</p>
+    <table><thead><tr><th scope="col">价值层</th><th scope="col">X · 稳定</th><th scope="col">Y · 波动</th><th scope="col">Z · 高波动</th><th scope="col">年化消耗金额占比</th></tr></thead><tbody id="matrix-rows"></tbody></table>
+    <p class="caption">单元格为 SKU 数量和默认分位。分位用于计算安全量，需求满足率由回测计算。</p>
+  </div>
+  <div class="panel"><h2>品类与供应覆盖</h2>
+    <table><thead><tr><th scope="col">品类</th><th scope="col">SKU 数</th><th scope="col">供应商数</th><th scope="col">A 类 SKU</th><th scope="col">年化消耗金额</th></tr></thead><tbody id="category-rows"></tbody></table>
+  </div>
+</section>
+<section id="review" role="tabpanel" aria-labelledby="tab-review" hidden>
+  <div class="cards" id="review-stats"></div>
+  <div class="panel"><h2>留出期策略对照</h2><p class="caption" id="test-range"></p>
+    <table><thead><tr><th scope="col">策略</th><th scope="col">预测 WAPE</th><th scope="col">总满足率</th><th scope="col">A 类满足率</th><th scope="col">失销（箱）</th><th scope="col">日均总库存</th><th scope="col">相关成本（元）</th></tr></thead><tbody id="review-rows"></tbody></table>
+  </div>
+  <div class="panel"><h2>每日总期末库存</h2><p class="caption">按 SKU 汇总。三种策略使用相同的初始条件与实际需求。</p>
+    <div class="legend" id="review-legend"></div><canvas id="review-chart" role="img" aria-label="三种策略库存对比曲线"></canvas>
+  </div>
+</section>
+</main>
+<script id="payload" type="application/json">__DATA_PAYLOAD__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const raw = $("payload").textContent;
+const data = raw.charAt(0) === "{" ? JSON.parse(raw) : null;
+if (data) init();
+
+function init() {
+  const n = (v, digits = 0) => v.toLocaleString("zh-CN", {minimumFractionDigits: digits, maximumFractionDigits: digits});
+  const percent = r => r === null ? "—" : n(r * 100, 2) + "%";
+  const safe = text => String(text).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const card = (label, value, desc, red = false) =>
+    `<div class="stat"><span>${label}</span><strong class="${red ? "red" : ""}">${value}</strong><small>${desc}</small></div>`;
+  const legend = (node, series) => node.innerHTML = series.map(s =>
+    `<span><i class="line" style="--color:${s.color}"></i>${s.label}</span>`).join("");
+  const palette = {actual:"#3a554e", forest:"#526ba2", seasonal:"#b36835", tiered:"#0b785b"};
+  const categories = [...new Set(data.items.map(r=>r.config.category))];
+  const list = values => values.map(v=>`<option value="${safe(v)}">${safe(v)}</option>`).join("");
+  const compare = (a,b) => a < b ? -1 : a > b ? 1 : 0;
+  const total = (arr,key) => arr.reduce((sum,r)=>sum+r[key],0);
+  const pageSize = 8;
+  let active = "plan", page = 0, filtered = [];
+  $("plan-date").textContent = data.plan_date;
+  $("category").insertAdjacentHTML("beforeend",list(categories));
+  $("delay-supplier").insertAdjacentHTML("beforeend",list([...new Set(data.items.map(r=>r.config.supplier))].sort()));
+  $("sku").innerHTML = data.items.map(r=>`<option value="${safe(r.sku)}">${safe(r.sku)} · ${safe(r.config.name)}</option>`).join("");
+  $("sku").value = data.items.some(r=>r.sku==="PK01") ? "PK01" : data.items[0].sku;
+
+  function planRows() {
+    const delayedSupplier = $("delay-supplier").value;
+    const delay = Number($("delay").value), uniform = $("level").value;
+    const requestedBudget = $("budget").value.trim().replace(/,/g, "");
+    const parsedBudget = requestedBudget === "" ? null : Number(requestedBudget);
+    const budget = parsedBudget !== null && Number.isFinite(parsedBudget)
+      ? Math.min(999999999, Math.max(0, Math.floor(parsedBudget))) : null;
+    const rows = data.items.map(({sku, config:c, future, orders, segment, calibration}) => {
+      const lead = c.lead + (!delayedSupplier || delayedSupplier===c.supplier ? delay : 0);
+      const protection = lead + 7, daily = future.forest, level = uniform ? Number(uniform) : segment.level;
+      const expected = daily.slice(0,protection).reduce((v,p)=>v+p,0);
+      const error = calibration[protection-1];
+      const buffer = Math.max(0,Math.ceil(error.mean + data.levels[level]*error.std));
+      const incoming = total(orders.filter(r=>r.day<protection),"qty");
+      const position = c.stock+incoming, target = Math.ceil(expected)+buffer;
+      const order = target>position ? Math.ceil(Math.max(target-position,c.moq)/c.pack)*c.pack : 0;
+      let available=c.stock, gap=0, firstDay=null;
+      for (let day=0;day<lead;day++) {
+        available+=total(orders.filter(r=>r.day===day),"qty");
+        const shortage=Math.max(0,daily[day]-available);
+        if (shortage>0.000001 && firstDay===null) firstDay=day;
+        gap+=shortage;
+        available=Math.max(0,available-daily[day]);
+      }
+      const risk=firstDay!==null ? "高" : order ? "中" : "低";
+      return {sku,name:c.name,category:c.category,supplier:c.supplier,moq:c.moq,pack:c.pack,unit_cost:c.unit_cost,
+        abc:segment.abc,xyz:segment.xyz,level,risk,lead,protection,stock:c.stock,incoming,position,expected,buffer,target,order,gap,
+        first_day:firstDay,first_date:firstDay===null?"":data.future_dates[firstDay],new_eta:data.future_dates[lead]};
+    }).sort((a,b)=>"高中低".indexOf(a.risk)-"高中低".indexOf(b.risk)
+      || (a.first_day??22)-(b.first_day??22) || compare(a.abc,b.abc)
+      || "ZYX".indexOf(a.xyz)-"ZYX".indexOf(b.xyz)
+      || Math.round(b.gap*b.unit_cost*1e6)-Math.round(a.gap*a.unit_cost*1e6) || compare(a.sku,b.sku));
+    let balance=budget;
+    for (const r of rows) {
+      let qty=r.order;
+      if (balance!==null) {
+        qty=Math.min(qty,Math.floor(balance/(r.unit_cost*r.pack))*r.pack);
+        if (qty<r.moq) qty=0;
+      }
+      Object.assign(r,{approved:qty,deferred:r.order-qty,spend:qty*r.unit_cost});
+      if (balance!==null) balance-=r.spend;
+    }
+    return {rows,balance,budget};
+  }
+
+  function drawPlan() {
+    const {rows,balance,budget}=planRows();
+    const high=rows.filter(r=>r.risk==="高"), spent=total(rows,"spend"), left=total(rows,"deferred");
+    const query=$("search").value.trim().toLowerCase();
+    filtered=rows.filter(r=>(!$("filter").value || r.risk===$("filter").value)
+      && (!$("category").value || r.category===$("category").value) && (!$("abc").value || r.abc===$("abc").value)
+      && (!query || (r.sku+" "+r.name).toLowerCase().includes(query)));
+    const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
+    page=Math.min(page,pages-1);
+    $("plan-stats").innerHTML=[
+      card("计划范围",n(rows.length)+" SKU",categories.length+" 个品类"),
+      card("到货前高风险",n(high.length)+" SKU","预计缺口 "+n(total(high,"gap"),1)+" 箱",true),
+      card("可下单／建议",n(total(rows,"approved"))+" / "+n(total(rows,"order")),"暂缓 "+n(left)+" 箱",left>0),
+      card("拟采购额","¥"+n(spent),balance===null?"当前预算不限":"预算余量 ¥"+n(balance))
+    ].join("");
+    $("visible-count").textContent=`匹配 ${filtered.length} / ${rows.length} 个 SKU`;
+    $("plan-rows").innerHTML=filtered.slice(page*pageSize,(page+1)*pageSize).map(r=>
+      `<tr data-sku="${safe(r.sku)}" data-result="${r.risk}|${r.order}|${r.buffer}|${r.approved}|${r.first_date}"><td><button type="button" data-sku="${safe(r.sku)}">${safe(r.sku)}</button>　${safe(r.name)}</td><td>${r.abc}${r.xyz}</td><td>${safe(r.supplier)}</td><td>${r.lead} 天</td><td>${n(r.stock)}</td><td>${n(r.incoming)}</td><td>${n(r.buffer)}</td><td><span class="tag ${{高:"high",中:"mid",低:"low"}[r.risk]}">${r.risk}</span></td><td>${r.first_date||"—"}</td><td>${n(r.gap,1)}</td><td>${n(r.order)}</td><td class="planqty">${n(r.approved)}</td><td class="${r.deferred?"neg":""}">${n(r.deferred)}</td></tr>`
+    ).join("")||'<tr><td colspan="13">没有符合当前筛选的物料。</td></tr>';
+    $("page-index").textContent=`${page+1} / ${pages}`;
+    $("prev").disabled=page===0; $("next").disabled=page+1===pages; $("download").disabled=!filtered.length;
+    const defaultScenario=!$("level").value && $("delay").value==="0" && budget===null;
+    $("note-source").textContent=defaultScenario ? data.note.source : "计划复核";
+    $("note-text").textContent=defaultScenario ? data.note.text :
+      (high.length ? "先核实 "+high.slice(0,4).map(r=>r.sku).join("、")+" 的到货承诺及调拨余量。" : "未出现预计的到货前缺口。")
+        +(left ? " 暂缓量属于预算下未获分配的建议量，需要追加预算、调拨或后续复核。" : "");
+  }
+
+  function csv() {
+    const keys=["sku","name","category","supplier","abc","xyz","level","risk","lead","protection","stock","incoming","position","expected","buffer","target","gap","first_date","new_eta","moq","pack","unit_cost","order","approved","deferred","spend"];
+    const names=["SKU","物料","品类","供应商","ABC","XYZ","分位_%","风险","提前期_天","保护期_天","现货_箱","有效在途_箱","库存位置_箱","保护期需求_箱","安全量_箱","目标库存_箱","预计缺口_箱","首个缺货日","预计新单到货日","起订量_箱","包装倍数","箱采购价_元","建议量_箱","可下单_箱","暂缓_箱","可下单金额_元"];
+    const quote = v => '"' + String(v).replace(/^[=+@\-\t\r]/, c => "'" + c).replace(/"/g, '""') + '"';
+    const body=[names,...filtered.map(r=>keys.map(k=>["expected","gap"].includes(k)?r[k].toFixed(4):r[k]))]
+      .map(r=>r.map(quote).join(",")).join("\r\n");
+    const url=URL.createObjectURL(new Blob(["\ufeff",body],{type:"text/csv;charset=utf-8"}));
+    const link=document.createElement("a");
+    link.href=url; link.download=`replenishment_${data.plan_date}.csv`; link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),3000);
+  }
+
+  function drawForecast() {
+    const item=data.items.find(r=>r.sku===$("sku").value);
+    const sum=item.future.forest.slice(0,7).reduce((v,x)=>v+x,0);
+    const m=item.forecast_metrics, c=item.config, s=item.segment;
+    $("forecast-stats").innerHTML=[
+      card("物料",safe(item.sku),safe(c.name)),card("未来 7 日需求",n(sum,1)+" 箱","随机森林预测日值加总"),
+      card("随机森林 WAPE",percent(m.forest.wape),"留出测试期"),
+      card("上周同期 WAPE",percent(m.seasonal.wape),"同一留出测试期")
+    ].join("");
+    $("sku-meta").textContent=`${c.category} · ${c.supplier} · ${s.abc}${s.xyz} · 默认分位 ${s.level}% · 正常提前期 ${c.lead} 天 · MOQ ${c.moq} 箱 · 包装倍数 ${c.pack}`;
+    const before=Array(data.history_dates.length).fill(null), after=Array(data.future_dates.length).fill(null);
+    const series=[
+      {label:"历史实际",color:palette.actual,values:[...item.history,...after]},
+      {label:"上周同期基线",color:palette.seasonal,values:[...before,...item.future.seasonal]},
+      {label:"随机森林预测",color:palette.tiered,values:[...before,...item.future.forest]}
+    ];
+    legend($("forecast-legend"),series);
+    lineChart($("forecast-chart"),[...data.history_dates,...data.future_dates],series,before.length-.5);
+  }
+
+  function drawSegments() {
+    const val=data.items.reduce((v,r)=>v+r.segment.value,0);
+    const abcLevel={A:98,B:95,C:90}, boost={A:99,B:98,C:95};
+    $("matrix-rows").innerHTML=[..."ABC"].map(a=>{
+      const rows=data.items.filter(r=>r.segment.abc===a), amount=rows.reduce((v,r)=>v+r.segment.value,0);
+      const cells=[..."XYZ"].map(x=>`<td>${rows.filter(r=>r.segment.xyz===x).length} 个 · ${x==="Z"?boost[a]:abcLevel[a]}%</td>`).join("");
+      return `<tr><td><strong>${a} 类</strong></td>${cells}<td>${percent(val?amount/val:null)}</td></tr>`;
+    }).join("");
+    $("category-rows").innerHTML=categories.map(c=>{
+      const rows=data.items.filter(r=>r.config.category===c);
+      return `<tr><td><strong>${safe(c)}</strong></td><td>${rows.length}</td><td>${new Set(rows.map(r=>r.config.supplier)).size}</td><td>${rows.filter(r=>r.segment.abc==="A").length}</td><td>¥${n(rows.reduce((v,r)=>v+r.segment.value,0))}</td></tr>`;
+    }).join("");
+  }
+
+  function drawReview() {
+    const m=data.metrics.tiered;
+    $("review-stats").innerHTML=[
+      card("随机森林 WAPE",percent(m.wape),"7 日预测窗口"),card("分层策略满足率",percent(m.fill),"按实际需求箱数计"),
+      card("分层策略 A 类满足率",percent(m.abc_fill.A),"使用测试起点前冻结的分类"),
+      card("分层策略日均库存",n(m.avg_stock)+" 箱","每日期末库存")
+    ].join("");
+    $("test-range").textContent=data.periods.test.join(" 至 ")+" · 每 7 天复核 · 库存回测未设置预算上限";
+    $("review-rows").innerHTML=Object.entries(data.policy_labels).map(([key,label])=>{
+      const r=data.metrics[key];
+      return `<tr><td><strong>${label}</strong></td><td>${percent(r.wape)}</td><td>${percent(r.fill)}</td><td>${percent(r.abc_fill.A)}</td><td>${n(r.lost)}</td><td>${n(r.avg_stock)}</td><td>${n(r.cost,2)}</td></tr>`;
+    }).join("");
+    const series=Object.entries(data.policy_labels).map(([key,label])=>({label,color:palette[key],values:data.inventory.series[key]}));
+    legend($("review-legend"),series);
+    lineChart($("review-chart"),data.inventory.dates,series);
+  }
+  function lineChart(canvas, dates, series, marker) {
+    const width = canvas.clientWidth, height = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
+    if (!width || !height) return;
+    canvas.width = width * dpr; canvas.height = height * dpr;
+    const context = canvas.getContext("2d");
+    context.scale(dpr,dpr);
+    const left = 60, top = 23, bottom = height - 35, right = width - 27;
+    const maxRaw = Math.max(1,...series.flatMap(s=>s.values.filter(v=>v!==null)));
+    const unit = 10 ** Math.floor(Math.log10(maxRaw));
+    const max = Math.ceil(maxRaw / (unit / 2)) * (unit / 2);
+    const x = i => left + i * (right - left) / (dates.length - 1);
+    const y = v => bottom - v * (bottom - top) / max;
+    context.font = '12px "PingFang SC", sans-serif';
+    context.fillStyle = "#506864";
+    context.fillText("箱",left,13);
+    for (let k = 0; k <= 4; k++) {
+      const value = max*k/4, level = y(value);
+      context.strokeStyle = "#dfebe4"; context.lineWidth = 1;
+      context.beginPath(); context.moveTo(left,level); context.lineTo(right,level); context.stroke();
+      context.textAlign = "right"; context.fillText(n(value),left-9,level+4);
+    }
+    if (marker !== undefined) {
+      context.save(); context.setLineDash([5,4]); context.strokeStyle = "#708c82";
+      context.beginPath(); context.moveTo(x(marker),top); context.lineTo(x(marker),bottom); context.stroke();
+      context.restore();
+    }
+    const ticks = width > 600 ? 7 : 4;
+    for (let i = 0; i < ticks; i++) {
+      const j = Math.round(i * (dates.length - 1) / (ticks - 1));
+      context.textAlign = "center"; context.fillText(dates[j].slice(5),x(j),bottom+21);
+    }
+    for (const trace of series) {
+      context.beginPath(); context.strokeStyle = trace.color; context.lineWidth = 2.4;
+      let started = false;
+      trace.values.forEach((v,i) => {
+        if (v === null) { started = false; return; }
+        if (started) context.lineTo(x(i),y(v));
+        else { context.moveTo(x(i),y(v)); started = true; }
+      });
+      context.stroke();
+    }
+  }
+
+  function switchTab(name) {
+    active=name;
+    for (const button of document.querySelectorAll("[data-tab]")) {
+      const current=button.dataset.tab===name;
+      button.setAttribute("aria-selected",current);
+      $(button.dataset.tab).hidden=!current;
+    }
+    if (name==="forecast") drawForecast();
+    if (name==="review") drawReview();
+    if (name==="segments") drawSegments();
+  }
+  for (const button of document.querySelectorAll("[data-tab]")) button.addEventListener("click",()=>switchTab(button.dataset.tab));
+  const refresh=()=>{page=0;drawPlan();};
+  for (const id of ["level","delay-supplier","delay","category","filter","abc"]) $(id).addEventListener("change",refresh);
+  for (const id of ["search","budget"]) $(id).addEventListener("input",refresh);
+  $("example").addEventListener("click",()=>{$("budget").value=data.demo_budget;refresh();});
+  $("clear-budget").addEventListener("click",()=>{$("budget").value="";refresh();});
+  $("prev").addEventListener("click",()=>{page--;drawPlan();});
+  $("next").addEventListener("click",()=>{page++;drawPlan();});
+  $("download").addEventListener("click",csv);
+  $("plan-rows").addEventListener("click",event=>{
+    const code=event.target.closest("button[data-sku]");
+    if (!code) return;
+    $("sku").value=code.dataset.sku;
+    switchTab("forecast");
+  });
+  $("sku").addEventListener("change",drawForecast);
+  window.addEventListener("resize",()=>{
+    if (active==="forecast") drawForecast();
+    if (active==="review") drawReview();
+  });
+  drawPlan();
+  document.body.classList.add("interactive");
+}
+</script>
+</body></html>
