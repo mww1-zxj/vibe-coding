@@ -1,0 +1,31 @@
+茶饮区域仓供应链计划 · 实跑与验收
+
+茶饮区域仓供应链计划 · 2026-04-20 · 96 SKU · 模拟数据
+上周同期 · 统一95% | WAPE 34.04% | 满足率 99.78% | 平均库存 38,492 箱 | 成本 ¥809,477.60
+随机森林 · 统一95% | WAPE 21.58% | 满足率 99.78% | 平均库存 28,152 箱 | 成本 ¥604,695.85
+随机森林 · 分层分位 | WAPE 21.58% | 满足率 99.88% | 平均库存 29,963 箱 | 成本 ¥638,701.22
+计划高风险 14 SKU · 默认申请 26,560 箱 · 采购货值 ¥5,816,182
+
+Python 自动验收
+test_abc_xyz_thresholds (test_planning.PlanningTests.test_abc_xyz_thresholds) ... ok
+test_backtest_flows_and_no_negative_inventory (test_planning.PlanningTests.test_backtest_flows_and_no_negative_inventory) ... ok
+test_budget_allocation_respects_priority_and_constraints (test_planning.PlanningTests.test_budget_allocation_respects_priority_and_constraints) ... ok
+test_complete_inputs (test_planning.PlanningTests.test_complete_inputs) ... ok
+test_default_and_budget_csv (test_planning.PlanningTests.test_default_and_budget_csv) ... ok
+test_future_demand_cannot_change_features_or_test_tiers (test_planning.PlanningTests.test_future_demand_cannot_change_features_or_test_tiers) ... ok
+test_invalid_plan_controls (test_planning.PlanningTests.test_invalid_plan_controls) ... ok
+test_metrics_replay (test_planning.PlanningTests.test_metrics_replay) ... ok
+test_order_rounding (test_planning.PlanningTests.test_order_rounding) ... ok
+test_supplier_delay_is_isolated_and_horizon_is_safe (test_planning.PlanningTests.test_supplier_delay_is_isolated_and_horizon_is_safe) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.112s
+
+OK
+
+浏览器验收
+已核对 10 个计划情景 × 96 SKU 的风险、建议量、安全量、可下单量及首个缺货日。测试了查询、分页、图表跳转与筛选后 CSV 下载。
+{"failures": [], "search": true, "chart1": true, "matrix": true, "chart2": true, "scenarios": 10, "csv_rows": 14}
+
+看板交付入口检查
+根目录的打开看板.html可直接运行。关闭 JavaScript时，日期、指标和96个SKU的默认清单可见。
